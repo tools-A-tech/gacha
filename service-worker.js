@@ -1,0 +1,5 @@
+const version='sg-v33-01',files=['./','index.html','app.js','audio.js','update.js','collection.js','premium.js','reveal.js','sheet.js','protect.js','style.css','manifest.json','icon192.png','icon512.png','apple.png','config.json','games.json','ur_effects.json','memorial.json','details.json']
+self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting())))
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('sg-v')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!files.some(f=>new URL(f,self.registration.scope).href===e.request.url))return
+ e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){let copy=r.clone();caches.open(version).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))})
